@@ -378,12 +378,7 @@ JVickery-TBS/ckanext-dev-theme,local_development_theme
 JVickery-TBS/ckanext-development,development
 JVickery-TBS/ckanext-development,local_development
 JVickery-TBS/ckanext-ds-formats,ds_formats
-JiscSD/ckanext-cookie-banner,cookie_banner
-JiscSD/ckanext-customised_fields_from_tag_vocabulary,customised_fields_from_tag_vocabulary
-JiscSD/ckanext-dataset_geo_display,dataset_geo_display
-JiscSD/ckanext-matomo-js,matomo_js
 JiscSD/ckanext-ukds_custom_dcat_profiles,ukds_custom_dcat_profiles
-JiscSD/ckanext-ukdstheme,ukdstheme
 JoNoteJoMaMa/ckanext-statscharts,statscharts
 JoseSalgado1024/ckanext-needupdate,needupdate
 L-Har/ckanext-wms,scryfall
@@ -1990,7 +1985,6 @@ pduchesne/ckanext-geoview,wmts_view
 pedritogonzalez88/ckanext-custom_auth,custom_auth
 perecanet/ckanext-stomallorca_theme,stomallorca_theme
 phlpat/ckanext-ssoauth,ssoauth
-phoozy54/ckanext-somaliland,somaliland
 pmlrsg/ckanext-PML,PML
 pmlrsg/ckanext-resourcepicker,resourcepicker
 prefeitura-curvelo/ckanext-curvelo_theme,curvelo_theme
