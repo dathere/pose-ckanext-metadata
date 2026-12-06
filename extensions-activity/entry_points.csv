@@ -936,6 +936,9 @@ bhavin2897/ckanext-oai_metadataschema,oai_metadataschema
 bhavin2897/ckanext-related_resources,related_resources
 bhavin2897/ckanext-wikidata,wikidata
 bjornhagstrom/ckanext-actor-registry,actor_registry
+bjornhagstrom/ckanext-ai-connector,ai_connector
+bjornhagstrom/ckanext-ai-metadata,ai_metadata
+bjornhagstrom/ckanext-ai-translation,ai_translation
 blagojabozinovski/ckanext-chat-widget,chat_widget
 boxkite/ckanext-donneesqctheme,donneesqc_extrapages
 boxkite/ckanext-donneesqctheme,donneesqc_orgs
@@ -1663,7 +1666,7 @@ mutantsan/ckanext-relationships,relationships
 mutantsan/ckanext-search-autocomplete,search_autocomplete
 mutantsan/ckanext-zippreview,zip_view
 nasaharvest/ckanext-harvestportal,harvestportal
-national-data-platform/ckanext-ndp,ndp
+national-data-platform-archive/ckanext-ndp,ndp
 national-data-platform/ckanext-ndpcatalogadditions,ndpcatalogadditions
 ndelacour/ckanext-safran_opendata_theme,safran_opendata_theme
 nectec-opend/ckanext-thaigdc2fa,thaigdc2fa
