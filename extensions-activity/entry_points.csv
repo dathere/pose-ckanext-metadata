@@ -489,14 +489,6 @@ OihaneGomez/ckanext-auroral_theme,auroral_theme
 Onestringlab/-ckanext-datasetapproval,dataset_approval
 Onestringlab/ckanext-harvestapi,harvestapi
 OpenDataCordoba/ckanext-odc,odc
-OpenDataGIS/ckanext-bne,bne
-OpenDataGIS/ckanext-facet_scheming,facet_scheming
-OpenDataGIS/ckanext-fototeca,fototeca
-OpenDataGIS/ckanext-fototeca,fototeca_ckan_harvester
-OpenDataGIS/ckanext-fototeca,fototeca_postgres_harvester
-OpenDataGIS/ckanext-miteco,miteco
-OpenDataGIS/ckanext-miteco,miteco_csw_harvester
-OpenDataGIS/ckanext-template_theme,iepnb
 OpenDataNode/ckanext-storage-admin,storage_admin
 OpenDataPortal-AT/ckanext-odpat,odpat
 OpenDevelopmentMekong/ckanext-odm_agreement,odm_agreement
@@ -614,6 +606,7 @@ PacificCommunity/ckanext-spc-pdh,spc_sprep_harvester
 PacificCommunity/ckanext-spc-pdh,spc_user
 Patrick1Rhode/ckanext-scheming_iso19115,scheming_iso19115
 Phen-ICS/ckanext-citations,citations
+Phen-ICS/ckanext-zenodo,zenodo
 Pooya-Oladazimi/ckanext-my-first-cool-extension,my_cool_new_plugin
 Pooya-Oladazimi/ckanext-my-first-cool-extension,my_cool_second_plugin
 PopulateTools/ckanext-topics,topics
@@ -1853,6 +1846,7 @@ okfn/ckanext-validate,validate
 okfn/ckanext-vegaview,vegaview
 okfn/ckanext-wordpresser,wordpresser
 oleksa-iv/ckanext-mltk,mltk
+ondics/ckanext-doc-ai-faq,doc_ai_faq
 ondics/ckanext-partialview,csvpreview
 ondics/ckanext-partialview,textpreview
 ondics/ckanext-similar-datasets,similar_datasets
@@ -1919,6 +1913,14 @@ opendata-swiss/ckanext-switzerland-ng,ogdch_subscribe
 opendata-swiss/ckanext-switzerland-ng,ogdch_xloader
 opendata-swiss/ckanext-switzerland_users,ogdch_users
 opendatadurban/ckanext-sdf-theme,sdftheme
+opendatagis/ckanext-bne,bne
+opendatagis/ckanext-facet_scheming,facet_scheming
+opendatagis/ckanext-fototeca,fototeca
+opendatagis/ckanext-fototeca,fototeca_ckan_harvester
+opendatagis/ckanext-fototeca,fototeca_postgres_harvester
+opendatagis/ckanext-miteco,miteco
+opendatagis/ckanext-miteco,miteco_csw_harvester
+opendatagis/ckanext-template_theme,iepnb
 opendatamonitor/ckanext-genericapiharvest,genericapi_harvester
 opendatamonitor/ckanext-genericapiharvest,genericapiharvest
 opendatamonitor/ckanext-harmonisation,harmonisation
