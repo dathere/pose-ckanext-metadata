@@ -1,10 +1,14 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
+import sys
 import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import json
 import pandas as pd
 from github import Github, RateLimitExceededException, GithubException
+from config import github_core_rate
 from datetime import datetime, timedelta
 import time
 import traceback
@@ -180,17 +184,17 @@ class DynamicMetadataUpdater:
                 
                 # Rate limiting protection — check every 10 repos, sleep only when budget is low
                 if idx % 10 == 0:
-                    rate_limit = self.github.get_rate_limit()
-                    remaining = rate_limit.core.remaining
+                    rate_limit = github_core_rate(self.github)
+                    remaining = rate_limit.remaining
                     print(f"  GitHub API rate limit: {remaining} requests remaining")
                     if remaining < 100:
-                        reset_time = rate_limit.core.reset
+                        reset_time = rate_limit.reset
                         sleep_time = (reset_time - datetime.now(reset_time.tzinfo)).total_seconds() + 60
                         print(f"Rate limit low ({remaining}), sleeping for {sleep_time/60:.1f} minutes")
                         time.sleep(sleep_time)
                 
             except RateLimitExceededException:
-                reset_time = self.github.get_rate_limit().core.reset
+                reset_time = github_core_rate(self.github).reset
                 sleep_time = (reset_time - datetime.now(reset_time.tzinfo)).total_seconds() + 60
                 print(f"Rate limit exceeded. Sleeping for {sleep_time/60:.1f} minutes")
                 time.sleep(sleep_time)

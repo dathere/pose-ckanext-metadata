@@ -25,7 +25,8 @@ jobs:
 
   update-metadata:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # The crawl takes up to 85 minutes and the catalog update about 15 more.
+    timeout-minutes: 180
 
     steps:
     - name: Checkout repository
@@ -88,7 +89,10 @@ jobs:
         mkdir -p ../extensions-activity
         cp github_activity.csv entry_points.csv ../extensions-activity/
 
+    # continue-on-error so the crawl is still stored and archived. The last step
+    # of the job turns a failure here into a failed run.
     - name: Step 3 - Update CKAN Catalog with Metadata
+      id: update_catalog
       continue-on-error: true
       run: |
         echo "=== STEP 3: Updating CKAN catalog with metadata ==="
@@ -224,3 +228,10 @@ jobs:
           echo "Log files created:"
           ls -la *.log
         fi
+
+    # Must stay last: it fails the job, which the success-only steps above check.
+    - name: Fail the run if the catalog was not updated
+      if: ${{ !cancelled() && steps.update_catalog.outcome == 'failure' }}
+      run: |
+        echo "::error title=Catalog not updated::Step 3 failed, so catalog pages still show old metadata. See its log."
+        exit 1
