@@ -28,3 +28,15 @@ SESSION_HEADERS = {
     "Accept": "application/json, text/plain, */*",
     "x-cf-bypass": CF_BYPASS_TOKEN,
 }
+
+
+def github_core_rate(github):
+    """
+    Return the core rate-limit record across PyGithub versions.
+
+    Newer PyGithub 2.x moved it from `.core` to `.resources.core`, and
+    requirements.txt allows any 2.x.
+    """
+    limits = github.get_rate_limit()
+    core = getattr(limits, "core", None)
+    return core if core is not None else limits.resources.core

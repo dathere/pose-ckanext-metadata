@@ -1,0 +1,96 @@
+name: Discover New CKAN Extensions
+
+on:
+  # Runs weekly as the last job of ckan_extension_datapump.yml
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      enrich_limit:
+        description: "Most drafts to create this run ('all' for no cap)"
+        required: false
+        default: '50'
+      dry_run:
+        description: 'Discover and enrich, but create nothing in CKAN'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+# Two runs at once would race to create the same drafts.
+concurrency:
+  group: extension-discovery
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_METADATA_TOKEN }}
+  CKAN_API_KEY: ${{ secrets.CKAN_API_KEY }}
+  CF_BYPASS_TOKEN: ${{ secrets.CF_BYPASS_TOKEN }}
+  ENRICH_LIMIT: ${{ inputs.enrich_limit || '50' }}
+
+jobs:
+  discover-extensions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: discovery-workflow
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        pip install -r ../requirements.txt
+        npm install -g @github/copilot@1.0.129
+
+    - name: Self-check discovery logic
+      run: python test_discovery.py
+
+    - name: Check the CKAN key can create drafts
+      run: python 3createDrafts.py --check-key
+
+    - name: Step 1 - Discover uncataloged ckanext- repos
+      run: python 1discover.py
+
+    - name: Step 2 - Enrich metadata
+      env:
+        # Fine-grained PAT with only the "Copilot Requests" permission
+        COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+      run: python 2enrich.py --limit "$ENRICH_LIMIT"
+
+    # Step 2 writes no CSV when every candidate is already in CKAN.
+    - name: Step 3 - Create private drafts in CKAN
+      if: ${{ hashFiles('discovery-workflow/new_extensions_enriched.csv') != '' }}
+      env:
+        DRY_RUN: ${{ inputs.dry_run }}
+      run: |
+        if [ "$DRY_RUN" = "true" ]; then
+          python 3createDrafts.py --dry-run
+        else
+          python 3createDrafts.py
+        fi
+
+    - name: Upload discovery CSVs
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: extension-discovery-csv-files
+        path: |
+          discovery-workflow/new_extensions.csv
+          discovery-workflow/new_extensions_enriched.csv
+          discovery-workflow/skipped_existing.csv
+          discovery-workflow/created_drafts.csv
+        if-no-files-found: ignore
+        retention-days: 90
+
+    - name: Workflow Summary
+      if: always()
+      run: python summary.py >> "$GITHUB_STEP_SUMMARY"
