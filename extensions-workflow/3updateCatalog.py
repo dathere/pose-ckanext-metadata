@@ -303,40 +303,26 @@ class CKANMetadataUpdater:
         print(f"\nTotal processing time: {datetime.now() - self.start_time}")
 
     def test_api_connection(self) -> bool:
-        """Test CKAN API connection and authentication"""
+        """Test that the CKAN API answers. A bad key shows up as every update failing."""
         try:
             print("Testing CKAN API connection...")
-            
-            response = self.session.get(f"{self.api_base}/site_read")
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success'):
-                    print("✓ CKAN API connection successful")
-                    
-                    # Test authentication by trying to access user info
-                    auth_response = self.session.get(f"{self.api_base}/user_show", params={'id': 'default'})
-                    if auth_response.status_code == 200:
-                        print("✓ API authentication successful")
-                        return True
-                    else:
-                        print("⚠ API connection works but authentication may have issues")
-                        print("This might be okay if your API key has limited permissions")
-                        return True
-                else:
-                    print("✗ CKAN API returned error")
-                    return False
-            else:
-                print(f"✗ CKAN API connection failed with status {response.status_code}")
-                return False
-                
+
+            response = self.session.get(f"{self.api_base}/status_show")
+
+            if response.status_code == 200 and response.json().get('success'):
+                print("✓ CKAN API connection successful")
+                return True
+
+            print(f"✗ CKAN API connection failed with status {response.status_code}: {response.text[:200]}")
+            return False
+
         except Exception as e:
             print(f"✗ Error testing CKAN API connection: {str(e)}")
             return False
 
 
 def main():
-    """Main function"""
+    """Main function. Returns the exit code: 0 only if at least one package was updated."""
     print("CKAN Extensions Dynamic Metadata Updater")
     print("=" * 50)
     
@@ -352,17 +338,17 @@ def main():
     # Check if input files exist
     if not os.path.exists(url_list_file):
         print(f"Error: URL list file '{url_list_file}' not found.")
-        return
+        return 1
     
     if not os.path.exists(metadata_file):
         print(f"Error: Metadata file '{metadata_file}' not found.")
-        return
+        return 1
     
     # Validate API key
     if not CKAN_API_KEY or CKAN_API_KEY == "CKAN_API_KEY":
         print("Error: Please set a valid CKAN API key in the CKAN_API_KEY variable.")
         print("You can get your API key from your CKAN user profile page.")
-        return
+        return 1
     
     try:
         # Initialize updater
@@ -371,7 +357,7 @@ def main():
         # Test API connection
         if not updater.test_api_connection():
             print("Failed to connect to CKAN API. Please check your configuration.")
-            return
+            return 1
         
         print()
         
@@ -383,14 +369,21 @@ def main():
         print("Starting metadata update process...")
         # Update packages
         updater.update_all_packages(url_list_file, metadata_file)
+
+        if updater.processed_count == 0:
+            print("Error: no package was updated.")
+            return 1
+        return 0
         
     except KeyboardInterrupt:
         print("\nProcess interrupted by user!")
+        return 1
         
     except Exception as e:
         print(f"Fatal error: {str(e)}")
         traceback.print_exc()
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
