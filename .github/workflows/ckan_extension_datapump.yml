@@ -16,6 +16,13 @@ env:
   CF_BYPASS_TOKEN: ${{ secrets.CF_BYPASS_TOKEN }}
 
 jobs:
+  # Runs after the crawl, not beside it: both draw on the same GitHub API budget.
+  discover-extensions:
+    needs: update-metadata
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/ckan_extension_discovery.yml
+    secrets: inherit
+
   update-metadata:
     runs-on: ubuntu-latest
     timeout-minutes: 120

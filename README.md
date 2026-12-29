@@ -36,6 +36,16 @@ Data pipeline workflows for continuously cataloging metadata from CKAN instances
   
 
 
+### Discovery Pipeline
+
+**Trigger:** weekly, as the last job of the Extensions pipeline (or manual dispatch, with an optional dry run)
+
+1. **Discover** (`1discover.py`): finds `ckanext-*` repositories on GitHub that are not in the catalog
+2. **Enrich** (`2enrich.py`): fills the extension schema from GitHub, with a description written by GitHub Copilot and labelled as AI-generated
+3. **Create drafts** (`3createDrafts.py`): adds each one to the catalog as a private draft
+
+Review the drafts linked in the run summary. Publish one to list it, or delete it to decline it. A deleted draft is not created again unless it is purged from the trash.
+
 ### CKAN Instance Data Collection (`sites-data-fetch/`)
 Work in Progress
 
@@ -124,10 +134,11 @@ GITHUB_TOKEN="your-github-token"  # For extensions pipeline
 
 ### GitHub Actions Workflows
 
-Both pipelines run automatically via GitHub Actions:
+The pipelines run automatically via GitHub Actions:
 
 - **Extensions**: Sundays at 02:00 UTC
 - **Sites**: Sundays at 03:00 UTC (staggered to avoid resource contention)
+- **Discovery**: Sundays, once the Extensions run finishes
 
 **Manual Triggering:**
 1. Navigate to Actions tab in GitHub

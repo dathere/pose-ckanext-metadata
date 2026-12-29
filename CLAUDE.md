@@ -8,7 +8,7 @@ Data pipeline workflows for cataloging metadata from CKAN instances and extensio
 
 ## Architecture
 
-Three independent pipelines:
+Four independent pipelines:
 
 ### Extensions Pipeline (`extensions-workflow/`)
 Collects GitHub metrics for CKAN extensions:
@@ -33,6 +33,15 @@ Fetches `ckan_ecosystem.yaml` from extension repositories and updates catalog me
    - Maps YAML fields (title, notes, tags, ckan_version, publisher, license, etc.) to CKAN package fields
    - Updates the catalog via `package_patch` API
    - Supports non-interactive mode via stdin for CI (reads piped input, auto-confirms)
+
+### Discovery Pipeline (`discovery-workflow/`)
+Finds `ckanext-*` repos on GitHub that are not in the catalog and creates them as private drafts:
+1. `1discover.py` - GitHub search split by creation date, diffed against catalog GitHub URLs, minus abandoned repos -> `new_extensions.csv`
+2. `2enrich.py` - metadata from GitHub, description and `extension_type` from Copilot CLI, or from the repo's own text and keywords if Copilot is unavailable. `###` is the only heading level the catalog renders -> `new_extensions_enriched.csv`
+3. `3createDrafts.py` - `package_create` with `private: true` in the organization the GitHub owner already uses, else `unclassified`
+4. `discovery_lib.py` - shared pure logic, covered by `test_discovery.py` (run it directly)
+
+Publish a draft to list it. Delete it to decline it: `package_show` still finds a deleted package, so the repo is not drafted again. Purging it from the trash forgets that.
 
 ### Data Flow
 Extensions and Sites pipelines follow: Discovery -> API Collection -> Catalog Sync -> Datastore Append
@@ -72,6 +81,8 @@ CKAN_API_KEY=your-key python datapump.py
 
 - `GITHUB_TOKEN` - GitHub Personal Access Token (extensions pipeline)
 - `CKAN_API_KEY` - CKAN API key with write permissions
+- `COPILOT_GITHUB_TOKEN` - Fine-grained PAT with the "Copilot Requests" permission (discovery, optional)
+- `ENRICH_LIMIT` - Most drafts per run, default 50, or `all`
 - `AUTO_CONFIRM` - Set to `true` to skip interactive confirmation prompts (yaml pipeline)
 - `CF_BYPASS_TOKEN` - Cloudflare WAF bypass token for ecosystem.ckan.org (required by `config.py`; scripts fail at import without it)
 
@@ -79,8 +90,9 @@ CKAN_API_KEY=your-key python datapump.py
 
 - **Extensions**: Sundays 02:00 UTC (`.github/workflows/ckan_extension_datapump.yml`)
 - **Sites**: Sundays 03:00 UTC (`.github/workflows/ckan_site_datapump.yml`)
+- **Discovery**: after the Extensions run, as its last job (`.github/workflows/ckan_extension_discovery.yml`)
 
-Secrets required: `GH_METADATA_TOKEN`, `CKAN_API_KEY`, `CF_BYPASS_TOKEN`
+Secrets required: `GH_METADATA_TOKEN`, `CKAN_API_KEY`, `CF_BYPASS_TOKEN`; optional `COPILOT_GITHUB_TOKEN`
 
 ## Key Dependencies
 
